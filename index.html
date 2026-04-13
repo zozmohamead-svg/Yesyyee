@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تصويت نار</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: black;
+    color: white;
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 60px;
+}
+
+.card {
+    background: #111;
+    padding: 30px;
+    border-radius: 15px;
+    width: 40%;
+    box-shadow: 0 0 25px red;
+}
+
+button {
+    padding: 10px 25px;
+    border: none;
+    background: red;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: gray;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 تصويت نار 🔥</h1>
+
+<div class="container">
+    <div class="card">
+        <h2>احمد ابراهيم</h2>
+        <button id="aBtn" onclick="vote('ahmed')">صوّت</button>
+    </div>
+
+    <div class="card">
+        <h2>محمود عبد الجواد</h2>
+        <button id="mBtn" onclick="vote('mahmoud')">صوّت</button>
+    </div>
+</div>
+
+<h2 id="result">جاري التحميل...</h2>
+
+<script>
+// 🔴 حط بيانات Firebase هنا
+const firebaseConfig = {
+  apiKey: "YOUR_KEY",
+  authDomain: "YOUR_DOMAIN",
+  databaseURL: "YOUR_DB_URL",
+  projectId: "YOUR_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// تحميل النتائج لايف
+db.ref("votes").on("value", (snap) => {
+    let data = snap.val() || {ahmed:0, mahmoud:0};
+    document.getElementById("result").innerHTML =
+        `احمد: ${data.ahmed} | محمود: ${data.mahmoud}`;
+});
+
+// التصويت
+function vote(name) {
+    if(localStorage.getItem("voted")) {
+        alert("انت صوّت قبل كده ❌");
+        return;
+    }
+
+    db.ref("votes/" + name).transaction((current) => {
+        return (current || 0) + 1;
+    });
+
+    localStorage.setItem("voted", "true");
+
+    document.getElementById("aBtn").disabled = true;
+    document.getElementById("mBtn").disabled = true;
+}
+</script>
+
+</body>
+</html>
